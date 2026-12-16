@@ -6,7 +6,7 @@ pages_build_output_dir = "dist"
 SITE_URL = "https://samipshah.com.np"
 BLOG_URL = "https://blog.samipshah.com.np"
 EMAIL_FROM = "Cyb3ritic <newsletter@samipshah.com.np>"
-ALLOWED_ORIGINS = "https://samipshah.com.np,https://blog.samipshah.com.np,http://localhost:5173,http://localhost:4321"
+ALLOWED_ORIGINS = "https://samipshah.com.np,https://blog.samipshah.com.np,http://localhost:5173,http://localhost:8080,http://localhost:4321"
 
 # Replace `database_id` after running: npx wrangler d1 create cyb3ritic-db
 [[d1_databases]]

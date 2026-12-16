@@ -5,6 +5,7 @@ const DEFAULT_ORIGINS = [
   "https://samipshah.com.np",
   "https://blog.samipshah.com.np",
   "http://localhost:5173",
+  "http://localhost:8080",
   "http://localhost:4321",
 ];
 

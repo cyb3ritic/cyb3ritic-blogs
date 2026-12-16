@@ -14,7 +14,9 @@
     "db:migrate:local": "wrangler d1 migrations apply cyb3ritic-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply cyb3ritic-db --remote",
     "pages:dev": "wrangler pages dev dist",
-    "typecheck:functions": "tsc -p functions/tsconfig.json --noEmit"
+    "typecheck:functions": "tsc -p functions/tsconfig.json --noEmit",
+    "sync:posts": "node scripts/sync-posts.mjs",
+    "sync:notify": "node scripts/sync-posts.mjs --notify"
   },
   "dependencies": {
     "@astrojs/check": "^0.8.3",

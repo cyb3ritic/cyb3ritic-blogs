@@ -33,6 +33,14 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     return json({ ok: false, error: "posts array is required" }, 400);
   }
 
+  const existingRows = await context.env.DB.prepare("SELECT id FROM posts").all<{
+    id: string;
+  }>();
+  const existingIds = new Set((existingRows.results ?? []).map((r) => r.id));
+  const newPostIds = body.posts
+    .filter((post) => !existingIds.has(post.id))
+    .map((post) => post.id);
+
   const stmt = context.env.DB.prepare(
     `INSERT INTO posts (id, slug, title, description, url, category, tags, image_url, published_at, content_hash)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -65,5 +73,5 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   );
 
   await context.env.DB.batch(batch);
-  return json({ ok: true, synced: body.posts.length });
+  return json({ ok: true, synced: body.posts.length, newPostIds });
 };

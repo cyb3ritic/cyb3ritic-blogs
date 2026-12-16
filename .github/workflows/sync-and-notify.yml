@@ -1,0 +1,27 @@
+name: Sync Posts & Notify Subscribers
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/content/posts/**"
+  workflow_dispatch:
+
+jobs:
+  sync-and-notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Sync posts to D1 and notify subscribers for new posts
+        env:
+          SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
+          BLOG_API_URL: https://blog.samipshah.com.np
+        run: node scripts/sync-posts.mjs --notify
