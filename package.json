@@ -10,7 +10,11 @@
     "astro": "astro",
     "new-post": "node scripts/new-post.js",
     "format": "biome format --write ./src",
-    "lint": "biome check --apply ./src"
+    "lint": "biome check --apply ./src",
+    "db:migrate:local": "wrangler d1 migrations apply cyb3ritic-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply cyb3ritic-db --remote",
+    "pages:dev": "wrangler pages dev dist",
+    "typecheck:functions": "tsc -p functions/tsconfig.json --noEmit"
   },
   "dependencies": {
     "@astrojs/check": "^0.8.3",
@@ -48,6 +52,7 @@
   "devDependencies": {
     "@astrojs/ts-plugin": "^1.9.0",
     "@biomejs/biome": "1.8.3",
+    "@cloudflare/workers-types": "^5.20261214.1",
     "@iconify-json/fa6-brands": "^1.1.21",
     "@iconify-json/fa6-regular": "^1.1.21",
     "@iconify-json/fa6-solid": "^1.1.23",
@@ -61,7 +66,8 @@
     "photoswipe": "^5.4.4",
     "remark-github-admonitions-to-directives": "^1.0.5",
     "sass": "^1.77.8",
-    "stylus": "^0.63.0"
+    "stylus": "^0.63.0",
+    "wrangler": "^4.174.0"
   },
   "pnpm": {
     "overrides": {

@@ -1,0 +1,15 @@
+name = "cyb3ritic-blogs"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "dist"
+
+[vars]
+SITE_URL = "https://samipshah.com.np"
+BLOG_URL = "https://blog.samipshah.com.np"
+ALLOWED_ORIGINS = "https://samipshah.com.np,https://blog.samipshah.com.np,http://localhost:5173,http://localhost:4321"
+
+# Replace `database_id` after running: npx wrangler d1 create cyb3ritic-db
+[[d1_databases]]
+binding = "DB"
+database_name = "cyb3ritic-db"
+database_id = "f790ba5b-9d0d-497a-8b2d-31656ce4797e"
+migrations_dir = "migrations"
