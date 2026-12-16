@@ -1,11 +1,15 @@
 import { isValidEmail, normalizeEmail, randomToken } from "../_lib/crypto";
+import { sendConfirmEmail } from "../_lib/email";
 import { json } from "../_lib/http";
+import { verifyTurnstile } from "../_lib/turnstile";
 import type { Env, SubscriberRow } from "../_lib/types";
 
 interface SubscribeBody {
   email?: string;
   name?: string;
   source?: string;
+  turnstileToken?: string;
+  "cf-turnstile-response"?: string;
 }
 
 const GENERIC_SUCCESS_MESSAGE =
@@ -17,6 +21,31 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     body = await context.request.json<SubscribeBody>();
   } catch {
     return json({ ok: false, error: "Invalid JSON body" }, 400);
+  }
+
+  if (context.env.TURNSTILE_SECRET_KEY) {
+    const token =
+      body.turnstileToken?.trim() ||
+      body["cf-turnstile-response"]?.trim() ||
+      "";
+    if (!token) {
+      return json(
+        { ok: false, error: "Please complete the verification challenge." },
+        400
+      );
+    }
+    const remoteIp = context.request.headers.get("CF-Connecting-IP");
+    const check = await verifyTurnstile(
+      token,
+      remoteIp,
+      context.env.TURNSTILE_SECRET_KEY
+    );
+    if (!check.ok) {
+      return json(
+        { ok: false, error: "Verification failed. Please try again." },
+        400
+      );
+    }
   }
 
   const email = normalizeEmail(body.email ?? "");
@@ -65,9 +94,21 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   );
   const confirmUrl = `${blogUrl}/api/confirm?token=${confirmToken}`;
 
-  // Phase 2 will send this link via Resend when RESEND_API_KEY is configured.
-  if (!context.env.RESEND_API_KEY) {
-    console.log(`[Phase 1 dev] Confirm subscription for ${email}: ${confirmUrl}`);
+  if (context.env.RESEND_API_KEY) {
+    const emailRes = await sendConfirmEmail(context.env, {
+      to: email,
+      name: name || undefined,
+      confirmUrl,
+    });
+    if (!emailRes.ok) {
+      console.error("Resend confirm email failed:", emailRes.error);
+      return json(
+        { ok: false, error: "Unable to send confirmation email right now. Please try again." },
+        502
+      );
+    }
+  } else {
+    console.log(`[Dev] Confirm subscription for ${email}: ${confirmUrl}`);
   }
 
   return json({ ok: true, message: GENERIC_SUCCESS_MESSAGE });

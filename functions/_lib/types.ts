@@ -3,6 +3,7 @@ export interface Env {
   SYNC_SECRET?: string;
   RESEND_API_KEY?: string;
   TURNSTILE_SECRET_KEY?: string;
+  EMAIL_FROM?: string;
   ALLOWED_ORIGINS?: string;
   SITE_URL?: string;
   BLOG_URL?: string;
